@@ -1,0 +1,97 @@
+# RattleChat design (design-v1)
+
+> **This file is the single source of truth for RattleChat's look. Any future design change must update this file in the same commit.**
+
+Theme name: **Arctic**, black + carbon fiber. Tagged `design-v1`.
+Implemented in `public/style.css` (CSS variables in `:root`) and, for the canvases, `public/app.js`.
+
+## Colors
+
+Everything below is a solid fill. The carbon fiber pattern is the only texture, and there are no translucent tints on UI surfaces.
+
+### Surfaces
+
+| Element | Value | Notes |
+|---|---|---|
+| Page background | `#000000` | jet black, flat (`--page`) |
+| Panels: Band, Compose, Messages, Controls drawer | carbon fiber (CSS below) | 1px `#34424B` border (`--border`), 12px corner radius |
+| Top bar | `#000000` | full width, with a 2px `#4CC9F0` line underneath (`--bar`) |
+| Entry boxes: message box, dropdowns, callsign field, message list | `#000000` fill, 1px `#34424B` border | text `#E8EEF2` (message box: see Compose text); 8px radius, message list 10px (`--field`) |
+| Message entries | `#000000` | sit inside the black message list, 3px colored left bar |
+| Buttons (non-primary) | `#1D2429` fill, 1px `#34424B` border, `#E8EEF2` text | hover: `#4CC9F0` border and text (`--panel`) |
+| Disabled buttons | `#1D2429` fill, dashed `#34424B` border, `#9FB0BC` text | |
+| Level meter well | `#11171B` | `--input` |
+| Readout chips (status line, test result) | `#12181C` | `--well` |
+| Spectrum + waterfall background | `#0E0F12` | equals colormap value 0 (`--wf-bg`) |
+
+### Carbon fiber (panels only, pure CSS, no image files)
+
+```css
+background-color: #131313;
+background-image:
+  linear-gradient(27deg, #151515 5px, transparent 5px),
+  linear-gradient(207deg, #151515 5px, transparent 5px),
+  linear-gradient(27deg, #222 5px, transparent 5px),
+  linear-gradient(207deg, #222 5px, transparent 5px),
+  linear-gradient(90deg, #1b1b1b 10px, transparent 10px),
+  linear-gradient(#1d1d1d 25%, #1a1a1a 25%, #1a1a1a 50%, transparent 50%, transparent 75%, #242424 75%, #242424);
+background-size: 20px 10px, 20px 10px, 20px 10px, 20px 10px, 20px 20px, 20px 20px;
+background-position: 0 5px, 10px 0, 0 10px, 10px 5px, 0 0, 0 0;
+```
+
+### Text and accents
+
+| Role | Value | Used for |
+|---|---|---|
+| Wordmark | `#B44DFF` neon purple | "RattleChat" in the top bar (`--wordmark`) |
+| Text | `#E8EEF2` | body text, headings, entry-box text, message bodies (`--text`) |
+| Muted text | `#9FB0BC` | labels, tagline "COFDM text over audio", axis, meter readout, byte counter, log metadata, idle lamp words (`--muted`) |
+| Primary | `#4CC9F0` | Transmit button fill (text `#04141B`), focus rings, spectrum trace, the line under the top bar, drawer subheadings, status-line text, server lamp, loopback/info log bar, button hover (`--primary`) |
+| Receive | `#5EEAD4` | RX lamp and word, received-message bar and callsign, ping bar (dashed), signal-band edge lines and carrier line on the spectrum, Start listening button (teal outline and text; solid teal fill with `#04141B` text while listening), level meter bar, OK test results (`--receive`) |
+| Transmit | `#FF9A7A` | TX lamp and word (lamp blinks to idle grey), sent-message bar and callsign, Transmit button while transmitting (fill, `#04141B` text), 3px outline around the Band panel while transmitting, errors and warnings, failed-decode entries, over-170-bytes counter (fill, `#04141B` text), "Server offline" (`--transmit`) |
+| Compose text | `#5EEAD4` | text typed in the message box (`--compose`) |
+| Compose placeholder | `#3A9488` | dimmer solid teal (`--compose-dim`) |
+| Idle lamp | `#6B7178` | lamp dots when off or idle (`--idle`) |
+| Dark-on-bright text | `#04141B` | text on primary, receive and transmit fills (`--on-primary`) |
+
+Status indicators in the top bar are a solid lamp dot plus a word, not badges. Echo frames (heard during your own TX) get a dotted left bar.
+
+### Contrast (WCAG, checked at design-v1)
+
+All text passes AA (4.5:1). For text on carbon fiber, the worst case is the lightest weave tone `#242424`: text 13.3, muted 7.0, primary 8.1. On black: wordmark 5.4, compose teal 14.2, placeholder 5.8, transmit 10.2, text 17.9. Dark text on fills: Transmit 9.7, Transmitting 9.1, Listening 12.7. The `#34424B` borders are 1.5–2:1; they're decorative, not used to carry meaning.
+
+## Waterfall (fixed: do not change)
+
+- Colormap, signal strength 0→1, per-channel linear interpolation between stops (`color()` in `app.js`):
+
+| Stop | Color |
+|---|---|
+| 0.00 | `#0E0F12` dark grey (no signal) |
+| 0.35 | `#2A2B31` |
+| 0.55 | `#6D3FD1` purple |
+| 0.78 | `#B05CF0` light purple |
+| 1.00 | `#FF4FA3` pink |
+
+- The canvas is 800×200 px internally, scaled by CSS; each spectrum update scrolls it down 2 px rows. It's pre-filled with colormap 0 so unfilled rows match.
+- The spectrum strip above it covers 0–4 kHz in 200 bands, with a `#4CC9F0` trace. The signal band (carrier ±800 Hz) is marked by solid `#5EEAD4` edge bars (3 px) and a 1 px carrier line, never a shaded fill.
+
+## Fonts
+
+Bundled locally in `public/fonts/` (variable-weight woff2, Latin and Latin Extended, SIL Open Font License, see `*-OFL.txt`); nothing loads from Google at runtime.
+
+| Font | Used for |
+|---|---|
+| **Saira** | wordmark (700, 28px), panel headings (700, 19px), drawer subheadings (600, 15px) |
+| **Inter** | body text, labels, buttons (600), message bodies |
+| **JetBrains Mono** | readouts: callsign field, byte counter, log metadata and callsigns, spectrum axis, kHz label, meter readout, test result |
+
+Headings are sentence case; there are no letter-spaced uppercase section headers.
+
+## Layout
+
+- **Top bar** across the full width: wordmark and tagline on the left, then the RX / TX / Server lamps, then the **Controls** button.
+- **Band** hero across the top (spectrum strip plus large waterfall, level meter in its caption row).
+- Below it, **Compose** on the left (1fr) and **Messages** on the right (1.5fr; the scrolling log fills the remaining height).
+- The **Controls** drawer is on the right (340px), beside Band, Compose and Messages, with sections Audio, Station and Checks. The Controls button or ✕ toggles it, and its open/closed state is remembered. When closed, the two columns take the full width.
+- At 960px wide or less, everything stacks in one column and the drawer slides over the page.
+- Spacing: 22px page padding, 16px row gap, 18px column gap, 16px panel padding.

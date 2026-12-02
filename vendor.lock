@@ -1,0 +1,6 @@
+# Upstream repos cloned into vendor/ (ignored by git). Exact commits used for design-v1.
+# Restore: git clone <url> vendor/<dir> && git -C vendor/<dir> checkout <commit>
+rattlegram  https://github.com/aicodix/rattlegram.git  c850991f74970b382790d87565388adadb3ea95a   # the modem code RattleChat uses
+modem       https://github.com/aicodix/modem.git       8fb4ea7c6db4c68af25fc715d5119ecf91fab2ff   # built/tested only, not used by the app
+code        https://github.com/aicodix/code.git        60a5c1da2243a0df7667b2246031d84f49f2c6c8   # header deps of modem
+dsp         https://github.com/aicodix/dsp.git         7a647bb276d961dfbdc78cdfbecb406952c15a3f   # header deps of modem

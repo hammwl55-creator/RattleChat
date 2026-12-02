@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RattleChat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="wordmark">RattleChat</span>
+      <span class="tagline">COFDM text over audio</span>
+    </div>
+    <div class="signals" aria-live="polite">
+      <span id="rxPill" class="sig off">RX off</span>
+      <span id="txPill" class="sig tx-idle">TX idle</span>
+      <span id="connPill" class="sig off">Connecting…</span>
+    </div>
+    <button id="drawerBtn" class="ghost drawer-btn" aria-controls="drawer" aria-expanded="true">
+      <span class="burger" aria-hidden="true"></span> Controls
+    </button>
+  </header>
+
+  <section class="hero" aria-label="Spectrum and waterfall">
+    <div class="hero-cap">
+      <h2>Band <span id="specInfo">0–4 kHz</span></h2>
+      <div class="meter" title="Input level (dBFS)"><div id="meterBar"></div><div id="meterPeak"></div><span id="meterText">— dBFS</span></div>
+    </div>
+    <canvas id="spec" width="800" height="90"></canvas>
+    <canvas id="wf" width="800" height="200"></canvas>
+    <div class="axis"><span>0</span><span>1k</span><span>2k</span><span>3k</span><span>4k Hz</span></div>
+  </section>
+
+  <section class="compose panel">
+    <h2>Compose</h2>
+    <textarea id="msgIn" rows="4" placeholder="Message (up to 170 bytes, UTF-8). Ctrl/⌘+Enter to send. Empty = ping."></textarea>
+    <div class="compose-foot">
+      <span id="counter" class="muted">0 / 170 bytes</span>
+      <button id="txBtn" class="primary">Transmit</button>
+    </div>
+  </section>
+
+  <section class="messages panel">
+    <div class="messages-head">
+      <h2>Messages</h2>
+      <span id="statusLine"></span>
+      <button id="clearBtn" class="ghost small">Clear</button>
+    </div>
+    <div id="log"></div>
+  </section>
+
+  <aside id="drawer" class="drawer" aria-label="Controls">
+    <div class="drawer-head">
+      <h2>Controls</h2>
+      <button id="drawerClose" class="ghost small" aria-label="Close controls">✕</button>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>Audio</h3>
+      <label>Input (receive)
+        <select id="inputSel"></select>
+      </label>
+      <div class="row">
+        <button id="listenBtn" class="secondary">Start listening</button>
+        <button id="refreshBtn" class="ghost" title="Re-scan audio devices">↻ Devices</button>
+      </div>
+      <label>Output (transmit)
+        <select id="outputSel"></select>
+      </label>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>Station</h3>
+      <div class="grid2">
+        <label>Callsign
+          <input id="callIn" maxlength="9" autocomplete="off" spellcheck="false" placeholder="N0CALL">
+        </label>
+        <label>Carrier
+          <select id="carrierSel"></select>
+        </label>
+        <label>Leader noise (VOX)
+          <select id="noiseSel">
+            <option value="0">Off</option>
+            <option value="1">¼ s</option>
+            <option value="3">½ s</option>
+            <option value="6" selected>1 s</option>
+            <option value="11">2 s</option>
+            <option value="22">4 s</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="fancyChk"> Fancy header (callsign in waterfall)</label>
+      </div>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>Checks</h3>
+      <div class="row wrap">
+        <button id="loopBtn" class="ghost" title="Encode then decode internally — no audio devices used">Loopback test</button>
+        <button id="otaBtn" class="ghost" title="Transmit a test message out the selected output; it should appear in the log if the input hears it (e.g. BlackHole → BlackHole)">Over-the-air test</button>
+      </div>
+      <div id="testResult" class="muted"></div>
+    </div>
+  </aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
