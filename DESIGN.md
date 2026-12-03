@@ -2,7 +2,7 @@
 
 > **This file is the single source of truth for RattleChat's look. Any future design change must update this file in the same commit.**
 
-Theme name: **Arctic**, black + carbon fiber. Tagged `design-v1`.
+Theme name: **Arctic**, black + carbon fiber. Tagged `design-v1`; the browser version, with the additions listed at the end, is tagged `browser-v1`.
 Implemented in `web/style.css` (CSS variables in `:root`) and, for the canvases, `web/app.js` (browser version). The legacy Node version in `legacy/public/` has the same design apart from the browser additions below.
 
 ## Colors
@@ -97,7 +97,7 @@ Headings are sentence case; there are no letter-spaced uppercase section headers
 - At 600px wide or less (phones), see *Phones* below.
 - Spacing: 22px page padding, 16px row gap, 18px column gap, 16px panel padding.
 
-## Browser version additions (branch `browser-port`)
+## Browser version additions (browser-v1)
 
 These are the only visible differences from design-v1; everything above applies unchanged.
 The spectrum, waterfall and meter code is byte-identical to design-v1's.

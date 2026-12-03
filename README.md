@@ -77,6 +77,21 @@ the microphone when the screen turns off. See the platform notes below.
 | Firefox (desktop) | receive, transmit, tests should work (untested) | Can't be installed as an app. Output device choice only on recent versions. If the mic runs at a rate the modem can't use, RattleChat falls back to the device's own rate. |
 | Safari (macOS, iPhone, iPad) | receive, transmit, tests should work (untested) | No output device choice: it plays through the system output. On macOS, *File → Add to Dock* installs it. iPhone and iPad aren't targets. |
 
+### Tested with
+
+Verified by hand (2026-12-02, tag `browser-v1`):
+
+| Setup | Verified |
+|---|---|
+| Mac, Chrome, installed as an app | receive, send, install |
+| Pixel 8 Pro, Chrome | receive, send, install, offline, keep screen awake |
+| Rattlegram Android app (Pixel 8 Pro) ↔ RattleChat on the Mac | both directions, over the air |
+| Rattlegram on an iPad Pro ↔ RattleChat on the Mac | both directions, over the air |
+
+Expected to work, but **not yet tested**: Edge, Windows, Linux, Firefox, Safari, iPhone.
+
+The automated tests (`tests/`, see *How it's built*) also pass on the Mac.
+
 Device names appear only after microphone permission has been granted. Click **↻ Devices**
 or **Start listening** once.
 
