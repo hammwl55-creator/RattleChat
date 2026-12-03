@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- RattleChat mark: a speech bubble carrying OFDM subcarriers, in the Arctic palette -->
+  <defs>
+    <pattern id="cf" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#131313"/>
+      <rect width="10" height="5" fill="#1d1d1d"/><rect y="5" width="10" height="5" fill="#1a1a1a"/>
+      <rect x="10" y="10" width="10" height="5" fill="#1d1d1d"/><rect x="10" y="15" width="10" height="5" fill="#242424"/>
+      <rect y="15" width="10" height="5" fill="#1b1b1b"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#cf)"/>
+  <path d="M138 128h236a46 46 0 0 1 46 46v136a46 46 0 0 1-46 46H236l-78 62v-62h-20a46 46 0 0 1-46-46V174a46 46 0 0 1 46-46z" fill="#000" stroke="#B44DFF" stroke-width="22" stroke-linejoin="round"/>
+  <g fill="#5EEAD4">
+    <rect x="160" y="222" width="22" height="64" rx="5"/>
+    <rect x="200" y="186" width="22" height="100" rx="5"/>
+    <rect x="240" y="206" width="22" height="80" rx="5"/>
+    <rect x="280" y="170" width="22" height="116" rx="5"/>
+    <rect x="320" y="198" width="22" height="88" rx="5"/>
+  </g>
+  <rect x="150" y="300" width="202" height="8" rx="4" fill="#4CC9F0"/>
+</svg>

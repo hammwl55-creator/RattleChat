@@ -3,7 +3,7 @@
 > **This file is the single source of truth for RattleChat's look. Any future design change must update this file in the same commit.**
 
 Theme name: **Arctic**, black + carbon fiber. Tagged `design-v1`.
-Implemented in `public/style.css` (CSS variables in `:root`) and, for the canvases, `public/app.js`.
+Implemented in `web/style.css` (CSS variables in `:root`) and, for the canvases, `web/app.js` (browser version). The legacy Node version in `legacy/public/` has the same design apart from the browser additions below.
 
 ## Colors
 
@@ -46,9 +46,9 @@ background-position: 0 5px, 10px 0, 0 10px, 10px 5px, 0 0, 0 0;
 | Wordmark | `#B44DFF` neon purple | "RattleChat" in the top bar (`--wordmark`) |
 | Text | `#E8EEF2` | body text, headings, entry-box text, message bodies (`--text`) |
 | Muted text | `#9FB0BC` | labels, tagline "COFDM text over audio", axis, meter readout, byte counter, log metadata, idle lamp words (`--muted`) |
-| Primary | `#4CC9F0` | Transmit button fill (text `#04141B`), focus rings, spectrum trace, the line under the top bar, drawer subheadings, status-line text, server lamp, loopback/info log bar, button hover (`--primary`) |
+| Primary | `#4CC9F0` | Transmit button fill (text `#04141B`), focus rings, spectrum trace, the line under the top bar, drawer subheadings, status-line text, engine lamp (server lamp in legacy), loopback/info log bar, button hover (`--primary`) |
 | Receive | `#5EEAD4` | RX lamp and word, received-message bar and callsign, ping bar (dashed), signal-band edge lines and carrier line on the spectrum, Start listening button (teal outline and text; solid teal fill with `#04141B` text while listening), level meter bar, OK test results (`--receive`) |
-| Transmit | `#FF9A7A` | TX lamp and word (lamp blinks to idle grey), sent-message bar and callsign, Transmit button while transmitting (fill, `#04141B` text), 3px outline around the Band panel while transmitting, errors and warnings, failed-decode entries, over-170-bytes counter (fill, `#04141B` text), "Server offline" (`--transmit`) |
+| Transmit | `#FF9A7A` | TX lamp and word (lamp blinks to idle grey), sent-message bar and callsign, Transmit button while transmitting (fill, `#04141B` text), 3px outline around the Band panel while transmitting, errors and warnings, failed-decode entries, over-170-bytes counter (fill, `#04141B` text), "Engine failed" ("Server offline" in legacy) (`--transmit`) |
 | Compose text | `#5EEAD4` | text typed in the message box (`--compose`) |
 | Compose placeholder | `#3A9488` | dimmer solid teal (`--compose-dim`) |
 | Idle lamp | `#6B7178` | lamp dots when off or idle (`--idle`) |
@@ -77,7 +77,7 @@ All text passes AA (4.5:1). For text on carbon fiber, the worst case is the ligh
 
 ## Fonts
 
-Bundled locally in `public/fonts/` (variable-weight woff2, Latin and Latin Extended, SIL Open Font License, see `*-OFL.txt`); nothing loads from Google at runtime.
+Bundled locally in `web/fonts/` (and `legacy/public/fonts/`) (variable-weight woff2, Latin and Latin Extended, SIL Open Font License, see `*-OFL.txt`); nothing loads from Google at runtime.
 
 | Font | Used for |
 |---|---|
@@ -89,9 +89,21 @@ Headings are sentence case; there are no letter-spaced uppercase section headers
 
 ## Layout
 
-- **Top bar** across the full width: wordmark and tagline on the left, then the RX / TX / Server lamps, then the **Controls** button.
+- **Top bar** across the full width: wordmark and tagline on the left, then the RX / TX / Engine lamps (Server in legacy), then the **Controls** button.
 - **Band** hero across the top (spectrum strip plus large waterfall, level meter in its caption row).
 - Below it, **Compose** on the left (1fr) and **Messages** on the right (1.5fr; the scrolling log fills the remaining height).
 - The **Controls** drawer is on the right (340px), beside Band, Compose and Messages, with sections Audio, Station and Checks. The Controls button or ✕ toggles it, and its open/closed state is remembered. When closed, the two columns take the full width.
 - At 960px wide or less, everything stacks in one column and the drawer slides over the page.
+- At 600px wide or less (phones), see *Phones* below.
 - Spacing: 22px page padding, 16px row gap, 18px column gap, 16px panel padding.
+
+## Browser version additions (branch `browser-port`)
+
+These are the only visible differences from design-v1; everything above applies unchanged.
+The spectrum, waterfall and meter code is byte-identical to design-v1's.
+
+- **Engine lamp** replaces the Server lamp, in the same place and style: idle grey `#6B7178` with *Loading…* while the WebAssembly modem starts; primary `#4CC9F0` lamp with the word *Engine* once it's running; transmit `#FF9A7A` lamp and *Engine failed* if it can't start.
+- **Keep screen awake while listening**: a checkbox in Controls → Audio, under the output dropdown, styled like *Fancy header* (`label.check`: `#E8EEF2` text, 16px checkbox with `#4CC9F0` accent). Disabled (greyed by the browser) where the Screen Wake Lock API is missing.
+- **Output note**: when the browser can't choose an output device (Android, Safari) or device names aren't visible yet, a line of muted text (`#9FB0BC`, 13px, `.muted`) sits under the output dropdown. It's 4px tighter above and 12px below, and the dropdown is shown disabled with *System default output*.
+- **Phones (≤600px)**: same one-column stack, with four fixes so nothing runs off the screen. The grid column may shrink (`minmax(0, 1fr)`). The top-bar lamps wrap onto extra lines and long device names end in an ellipsis. The level meter takes its own full-width row under the Band heading, with its dBFS readout just below it on the left.
+- **App icon** (`web/icons/`): a rounded carbon-fiber square (the panel weave) with a `#B44DFF` speech-bubble outline on a black fill, five `#5EEAD4` OFDM subcarrier bars inside, and a `#4CC9F0` baseline (the top-bar line). The maskable variant is full-bleed carbon fiber with the mark scaled into the safe zone. Browser theme color and splash background `#000000`.
