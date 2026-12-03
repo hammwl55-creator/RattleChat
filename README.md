@@ -22,6 +22,9 @@ sox, Homebrew or installer is needed to use it, and it installs as an app that w
 [aicodix/rattlegram](https://github.com/aicodix/rattlegram) by Ahmet Inan, under the 0BSD license.
 RattleChat is compatible with Rattlegram but is not affiliated with or endorsed by the Rattlegram project.
 
+**License.** RattleChat's own code is under the MIT license (see [`LICENSE`](LICENSE)), © 2026 TheBeardedHamm.
+The Rattlegram modem code keeps its 0BSD license and the bundled fonts keep the SIL Open Font License.
+
 ## Installing the browser version
 
 Browsers only allow the microphone, offline mode and *Install app* on a page served over

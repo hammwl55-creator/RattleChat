@@ -77,6 +77,9 @@ for (const base of ['/', '/rattlechat/']) {
     // the "Open RattleChat" button opens the app, in the app/ subfolder
     await b.js(`document.querySelector('.intro .btn.primary').click()`);
     ok(await b.waitFor(`location.href === '${SITE}app/' && document.getElementById('connPill')?.textContent === 'Engine'`), 'Open RattleChat → app loads its modem engine', await b.js('location.href'));
+    // a new user (fresh profile) starts with an empty callsign, not anyone's real call
+    const call0 = await b.js(`({ v: document.getElementById('callIn').value, ph: document.getElementById('callIn').placeholder, saved: localStorage.getItem('rg.call') })`);
+    ok(call0.v === '' && call0.ph === 'N0CALL' && call0.saved === null, 'new user: empty callsign field', JSON.stringify(call0));
     await b.js(`document.getElementById('loopBtn').click()`);
     const loop = await b.waitFor(`(t => t.includes('8k') ? t : '')(document.getElementById('testResult').textContent)`);
     ok(loop && (loop.match(/✓/g) || []).length === 2, 'loopback in the app', loop);
