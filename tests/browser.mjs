@@ -1,6 +1,8 @@
 // End-to-end test of the browser version in real (headless) Chrome, with Chrome's fake
 // microphone playing a WAV made by the native encoder. No real audio devices are used and
 // all sound output is muted.   node tests/browser.mjs [port=8801] [screenshot-dir]
+// From a subfolder, as on GitHub Pages (after tools/build-site.sh):
+//   node tests/browser.mjs 8811 --root _site --base /rattlechat/ --app app/
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,14 +12,17 @@ import { launch, sleep, checkPort } from './cdp.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PORT = Number(process.argv[2] || 8801);
-const SHOTS = process.argv[3];
+const opt = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
+const SHOTS = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : undefined;
+const SERVE = [...(opt('--root') ? ['--root', opt('--root')] : []), ...(opt('--base') ? ['--base', opt('--base')] : [])];
+const BASE = ('/' + (opt('--base') || '/') + '/').replace(/\/+/g, '/');
 checkPort(PORT);
-const URL_ = `http://localhost:${PORT}/`;
+const URL_ = `http://localhost:${PORT}${BASE}${opt('--app') || ''}`;
 let pass = 0, fail = 0;
 const ok = (c, what, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${what}${extra ? '  ' + extra : ''}`); };
 
 // our own static server; make sure it really is ours that answers
-const srv = spawn(process.execPath, [path.join(ROOT, 'tools/serve.mjs'), String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
+const srv = spawn(process.execPath, [path.join(ROOT, 'tools/serve.mjs'), String(PORT), ...SERVE], { stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((res, rej) => { srv.stdout.once('data', res); srv.once('exit', c => rej(new Error('server exited ' + c))); });
 const owner = execFileSync('lsof', ['-tiTCP:' + PORT, '-sTCP:LISTEN']).toString().trim();
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGALRM', 'exit']) process.on(sig, () => { srv.kill(); if (sig !== 'exit') process.exit(1); });
@@ -79,6 +84,8 @@ try {
   const inst = await b.send('Page.getInstallabilityErrors');
   ok(inst.result && inst.result.installabilityErrors.length === 0, 'installable', JSON.stringify(inst.result?.installabilityErrors));
   ok(await b.waitFor(`Promise.race([navigator.serviceWorker.ready.then(r => !!r.active), new Promise(r => setTimeout(() => r(false), 1000))])`), 'service worker active');
+  const scope = await b.js(`navigator.serviceWorker.ready.then(r => r.scope)`);
+  ok(scope === URL_, 'service worker scope is the app folder', scope);
   await b.waitFor(`caches.keys().then(k => k.some(n => n.startsWith('rattlechat-')))`);
   await b.js(`document.getElementById('listenBtn').click()`); // stop listening before reload
   srv.kill(); await sleep(300);
@@ -95,5 +102,5 @@ try {
   srv.kill();
   fs.rmSync(tmp, { recursive: true, force: true });
 }
-console.log(`browser: ${pass} passed, ${fail} failed`);
+console.log(`browser (${URL_}): ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

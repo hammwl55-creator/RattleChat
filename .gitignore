@@ -16,3 +16,6 @@ native/build/
 
 # upstream clones (their own git repos; exact commits pinned in vendor.lock)
 vendor/
+
+# GitHub Pages build output (tools/build-site.sh)
+_site/

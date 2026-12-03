@@ -63,7 +63,7 @@ The phone needs to load the page once over HTTPS, or from `localhost` through a 
   `adb reverse tcp:8801 tcp:8801` on the computer while `./start-web.sh` (or any server on
   8801) runs, then open **http://localhost:8801** in Chrome on the phone and choose ⋮ →
   *Add to Home screen* → *Install*. Afterwards it runs offline without the cable.
-- **HTTPS hosting** (for example GitHub Pages): open the address in Chrome, then ⋮ → *Install app*.
+- **HTTPS hosting** (for example GitHub Pages, see below): open the address in Chrome, then ⋮ → *Install app*.
 
 On Android, turn on **Controls → Keep screen awake while listening**, because Android may stop
 the microphone when the screen turns off. See the platform notes below.
@@ -75,7 +75,7 @@ the microphone when the screen turns off. See the platform notes below.
 | Chrome / Edge on Windows, Linux, macOS | everything, including output device choice and app install | none known |
 | Chrome on Android | receive, transmit, tests, app install, offline, keep-screen-awake | **No output device choice**: Android routes the sound itself (speaker, USB or Bluetooth). **Receiving stops when the screen is off or RattleChat is in the background**, so use *Keep screen awake while listening* and keep it in front. Bluetooth headsets switch to low-quality call audio. Some phones still process the mic despite RattleChat turning that off. |
 | Firefox (desktop) | receive, transmit, tests should work (untested) | Can't be installed as an app. Output device choice only on recent versions. If the mic runs at a rate the modem can't use, RattleChat falls back to the device's own rate. |
-| Safari (macOS, iPhone, iPad) | receive, transmit, tests should work (untested) | No output device choice: it plays through the system output. On macOS, *File → Add to Dock* installs it. iPhone and iPad aren't targets. |
+| Safari (macOS, iPhone, iPad) | receive, transmit, tests and install expected to work (untested) | No output device choice: it plays through the system output. On macOS, *File → Add to Dock* installs it; on iPhone and iPad, *Share → Add to Home Screen*. iOS stops the microphone when RattleChat is in the background. |
 
 ### Tested with
 
@@ -152,9 +152,25 @@ tools/build-web.sh            # rebuild web/wasm + service-worker version
 node tests/equiv.mjs          # WASM vs native CLI
 node tests/browser.mjs        # headless Chrome, fake mic: loopback, RX decode, TX, PWA, offline
 node tests/ota.mjs 8801 "BlackHole 16ch"   # real devices, through a virtual cable
+node tests/site.mjs            # the GitHub Pages site (guide + app), at / and from a subfolder
 ```
 
 The tests run their own server (default port 8801, never 8765) and a throwaway Chrome profile.
+
+## Web site (GitHub Pages)
+
+`site/` is a landing page and step-by-step install guide for non-developers (every platform, radio
+use, tested-with, troubleshooting). `tools/build-site.sh` assembles it with an exact copy of `web/` into
+`_site/` (not committed): the guide at `/`, the app at `/app/`. Every path is relative, so it works at
+`https://USER.github.io/REPO/` as well as on localhost. `.github/workflows/pages.yml` builds and
+publishes it on each push to `main`, once Pages is turned on (Settings → Pages → Source: *GitHub Actions*).
+
+```
+tools/build-site.sh && node tools/serve.mjs 8811 --root _site --base /rattlechat/
+                              # preview as GitHub Pages would serve it: http://localhost:8811/rattlechat/
+node tests/site.mjs           # guide + app, at / and at /rattlechat/ (port 8811)
+node tests/browser.mjs 8811 --root _site --base /rattlechat/ --app app/   # full app test from the subfolder
+```
 
 ## Legacy macOS version (Node + sox)
 

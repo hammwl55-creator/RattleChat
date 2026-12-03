@@ -107,3 +107,27 @@ The spectrum, waterfall and meter code is byte-identical to design-v1's.
 - **Output note**: when the browser can't choose an output device (Android, Safari) or device names aren't visible yet, a line of muted text (`#9FB0BC`, 13px, `.muted`) sits under the output dropdown. It's 4px tighter above and 12px below, and the dropdown is shown disabled with *System default output*.
 - **Phones (≤600px)**: same one-column stack, with four fixes so nothing runs off the screen. The grid column may shrink (`minmax(0, 1fr)`). The top-bar lamps wrap onto extra lines and long device names end in an ellipsis. The level meter takes its own full-width row under the Band heading, with its dBFS readout just below it on the left.
 - **App icon** (`web/icons/`): a rounded carbon-fiber square (the panel weave) with a `#B44DFF` speech-bubble outline on a black fill, five `#5EEAD4` OFDM subcarrier bars inside, and a `#4CC9F0` baseline (the top-bar line). The maskable variant is full-bleed carbon fiber with the mark scaled into the safe zone. Browser theme color and splash background `#000000`.
+
+## Install guide page (`site/`, GitHub Pages)
+
+The landing page and install guide that GitHub Pages serves at `/REPO/`, with the app at `/REPO/app/`.
+Implemented in `site/index.html` and `site/guide.css`. It uses the colors, fonts and carbon fiber above, and
+loads the fonts and icons from the app folder (`app/fonts/`, `app/icons/`), so nothing is duplicated or loaded remotely.
+
+- **Top bar**: as in the app (black, 2px `#4CC9F0` line, `#B44DFF` Saira wordmark, muted tagline), with an
+  **Open RattleChat** link on the right styled as the primary button. The tagline and that button hide at ≤600px.
+- **Body**: a single centered column, 920px max, of carbon-fiber panels: intro, install picker, one panel per
+  platform (Mac, Windows, Linux, Android, iPad and iPhone), using it with a radio, tested with, troubleshooting,
+  credits. 22px page padding (16/12px at ≤600px), 16px gap, panels 16px × 20px padding, 12px radius.
+- **Text**: Inter 15px / 1.6 (the app uses 14px; the guide is for reading). Headings: `h1`/`h2` Saira 700 19px
+  (panel heading), `h3` Saira 600 15px `#4CC9F0` (drawer subheading). Sentence case throughout.
+- **Buttons**: links styled exactly as the app's buttons: primary (`#4CC9F0` fill, `#04141B` text, black fill with
+  primary text on hover) for Open RattleChat, normal (`#1D2429`) for the platform picker.
+- **Steps**: numbered lists with `#4CC9F0` 600-weight numbers. Names of things to click are Inter 600 in `#E8EEF2`.
+  "What to expect" lines are muted 13px text after a `#5EEAD4` arrow.
+- **Status badges**: *Tested* in `#5EEAD4` text with a 1px `#5EEAD4` border on black (like OK results).
+  *Expected to work, not yet tested* in muted `#9FB0BC` with a dashed `#34424B` border on black (like a disabled
+  button). Both are 12px Inter 600 with a 6px radius.
+- **Tested-with table**: inside a black entry box (1px `#34424B`, 10px radius, as the message list). Header row in
+  muted 13px with a 2px `#34424B` rule; 1px `#34424B` lines between rows.
+- **Links**: `#4CC9F0`, underlined; `#E8EEF2` on hover. Focus ring: 2px `#4CC9F0`.
